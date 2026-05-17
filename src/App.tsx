@@ -175,7 +175,7 @@ export default function App() {
             <Zap className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-sm font-bold tracking-tight">هفته نوآوری و فناوری</h1>
+            <h1 className="text-sm font-bold tracking-tight">کارگاه هوش مصنوعی دانشگاه صنعتی بیرجند - 1405/02/28</h1>
             <p className="text-[10px] text-neutral-400 font-mono tracking-widest uppercase">Academic Presentation Framework</p>
           </div>
         </div>
@@ -258,7 +258,9 @@ export default function App() {
                 transition={{ delay: 0.3 }}
                 className="text-5xl md:text-[4rem] font-black mb-6 leading-tight tracking-tight text-white drop-shadow-2xl"
               >
-                {currentSlide.title}
+                {currentSlide.title.split(/(شهید)/).map((part, i) => 
+                  part === 'شهید' ? <span key={i} className="text-red-500">{part}</span> : part
+                )}
               </motion.h2>
 
               <motion.h3 
