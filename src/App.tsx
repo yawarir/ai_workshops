@@ -22,7 +22,8 @@ import {
   Grid,
   Zap,
   BookOpen,
-  MessageSquare
+  MessageSquare,
+  ExternalLink
 } from 'lucide-react';
 import { slides, SlideData } from './data/slides';
 import { GoogleGenAI } from "@google/genai";
@@ -189,7 +190,9 @@ export default function App() {
                  />
                ))}
              </div>
-             <span className="text-[10px] text-neutral-500 font-mono">SLIDE 0{index + 1} / 0{slides.length}</span>
+             <span className="text-[10px] text-neutral-500 font-mono">
+                {index === 0 ? 'START' : `SLIDE 0${index}`} / {slides.length - 1 < 10 ? `0${slides.length - 1}` : slides.length - 1}
+              </span>
           </div>
           <button className="p-2 hover:bg-white/5 rounded-full transition-colors">
             <Settings className="w-5 h-5 text-neutral-400" />
@@ -253,7 +256,7 @@ export default function App() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                className="text-5xl md:text-7xl font-black mb-6 leading-tight tracking-tight text-white drop-shadow-2xl"
+                className="text-5xl md:text-[4rem] font-black mb-6 leading-tight tracking-tight text-white drop-shadow-2xl"
               >
                 {currentSlide.title}
               </motion.h2>
@@ -271,51 +274,93 @@ export default function App() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.5 }}
-                className="text-lg md:text-xl leading-relaxed text-neutral-300 max-w-2xl mx-auto border-r-2 border-blue-500 pr-6 py-2 bg-gradient-to-l from-white/5 to-transparent text-right"
+                className="text-lg md:text-xl leading-relaxed text-neutral-300 max-w-2xl mx-auto border-r-2 border-blue-500 pr-6 py-2 bg-gradient-to-l from-white/5 to-transparent text-right mb-8"
               >
                 {currentSlide.content}
               </motion.p>
 
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6 }}
-                className="mt-12 w-full"
-              >
-                {index === 0 ? (
-                  <div className="flex flex-wrap justify-center gap-8 items-center">
-                    {[
-                      { name: 'Google AI Studio', sub: 'Gemini 3.1 Pro/Flash/Lite', icon: Cpu, color: 'text-blue-400' },
-                      { name: 'ChatGPT', sub: 'GPT-5.5 Series & Tools', icon: MessageSquare, color: 'text-emerald-400' },
-                      { name: 'Creative Hub', sub: 'Gamma / Canva / Tools', icon: Grid, color: 'text-purple-400' }
-                    ].map((tool, i) => (
-                      <motion.div 
-                        key={i}
-                        whileHover={{ y: -5 }}
-                        className="flex flex-col items-center gap-3 p-6 rounded-[32px] bg-white/5 border border-white/10 hover:bg-white/10 transition-colors backdrop-blur-sm min-w-[180px]"
-                      >
-                        <div className={`p-4 rounded-2xl bg-neutral-900 shadow-inner ${tool.color}`}>
-                          <tool.icon className="w-8 h-8" />
-                        </div>
-                        <div className="text-center">
-                          <p className="text-sm font-bold text-white">{tool.name}</p>
-                          <p className="text-[10px] text-neutral-500 font-mono mt-1 uppercase tracking-tight">{tool.sub}</p>
-                        </div>
-                      </motion.div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="flex justify-center gap-4">
-                    <button 
-                      onClick={() => setShowDetails(true)}
-                      className="flex items-center gap-2 px-8 py-4 bg-white text-neutral-900 rounded-full font-bold hover:bg-blue-50 hover:scale-105 transition-all shadow-xl shadow-white/5 active:scale-95"
-                    >
-                      <Layers className="w-5 h-5" />
-                      مشاهده جزئیات فنی
-                    </button>
-                  </div>
-                )}
-              </motion.div>
+              {currentSlide.videoUrl && (
+                <motion.div 
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.6 }}
+                  className="w-full max-w-4xl mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-white/10 bg-black aspect-video mb-12"
+                >
+                  {currentSlide.videoUrl.endsWith('.mp4') ? (
+                    <video 
+                      className="w-full h-full object-cover"
+                      src={currentSlide.videoUrl}
+                      controls
+                      autoPlay
+                      muted
+                      playsInline
+                    />
+                  ) : (
+                    <iframe 
+                      width="100%" 
+                      height="100%" 
+                      src={currentSlide.videoUrl} 
+                      title="Video player" 
+                      frameBorder="0" 
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                      allowFullScreen
+                    ></iframe>
+                  )}
+                </motion.div>
+              )}
+
+                <motion.div 
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.7 }}
+                  className="mt-4 w-full"
+                >
+                  {currentSlide.id === 'intro' ? (
+                    <div className="flex flex-wrap justify-center gap-8 items-center">
+                      {[
+                        { name: 'Google AI Studio', sub: 'Gemini 3.1 Pro/Flash/Lite', icon: Cpu, color: 'text-blue-400' },
+                        { name: 'ChatGPT', sub: 'GPT-5.5 Series & Tools', icon: MessageSquare, color: 'text-emerald-400' },
+                        { name: 'Creative Hub', sub: 'Gamma / Canva / Tools', icon: Grid, color: 'text-purple-400' }
+                      ].map((tool, i) => (
+                        <motion.div 
+                          key={i}
+                          whileHover={{ y: -5 }}
+                          className="flex flex-col items-center gap-3 p-6 rounded-[32px] bg-white/5 border border-white/10 hover:bg-white/10 transition-colors backdrop-blur-sm min-w-[180px]"
+                        >
+                          <div className={`p-4 rounded-2xl bg-neutral-900 shadow-inner ${tool.color}`}>
+                            <tool.icon className="w-8 h-8" />
+                          </div>
+                          <div className="text-center">
+                            <p className="text-sm font-bold text-white">{tool.name}</p>
+                            <p className="text-[10px] text-neutral-500 font-mono mt-1 uppercase tracking-tight">{tool.sub}</p>
+                          </div>
+                        </motion.div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="flex justify-center gap-4">
+                      {currentSlide.sourceUrl ? (
+                        <a 
+                          href={currentSlide.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-2 px-8 py-4 bg-blue-600 text-white rounded-full font-bold hover:bg-blue-700 hover:scale-105 transition-all shadow-xl shadow-blue-500/20 active:scale-95"
+                        >
+                          <ExternalLink className="w-5 h-5" />
+                          لینک منبع
+                        </a>
+                      ) : (
+                        <button 
+                          onClick={() => setShowDetails(true)}
+                          className="flex items-center gap-2 px-8 py-4 bg-white text-neutral-900 rounded-full font-bold hover:bg-blue-50 hover:scale-105 transition-all shadow-xl shadow-white/5 active:scale-95"
+                        >
+                          <Layers className="w-5 h-5" />
+                          مشاهده جزئیات فنی
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </motion.div>
             </div>
           </motion.section>
         </AnimatePresence>
@@ -462,7 +507,9 @@ export default function App() {
                 >
                   <div className="flex items-center gap-2 mb-1">
                     <s.icon className={`w-3 h-3 ${i === index ? 'text-blue-400' : 'text-neutral-500'}`} />
-                    <span className="text-[9px] text-neutral-500 uppercase font-bold">{s.category}</span>
+                    <span className="text-[9px] text-neutral-500 uppercase font-bold">
+                      {i === 0 ? 'Intro Video' : s.category}
+                    </span>
                   </div>
                   <p className="text-[11px] font-bold text-white truncate">{s.title}</p>
                   <div className="absolute bottom-[-10px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[10px] border-t-neutral-800" />

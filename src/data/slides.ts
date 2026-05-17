@@ -7,6 +7,8 @@ export interface SlideData {
   subtitle: string;
   icon: any;
   content: string;
+  videoUrl?: string;
+  sourceUrl?: string;
   details: {
     educational: string[] | string;
     technical: string[] | string;
@@ -15,6 +17,20 @@ export interface SlideData {
 }
 
 export const slides: SlideData[] = [
+  {
+    id: 'intro-video',
+    category: 'پیام آغازین',
+    title: 'رهبر معظم انقلاب: بر عمق هوش مصنوعی مسلط شوید',
+    subtitle: 'دیدار با هیئت دولت - ۶ شهریور ۱۴۰۳',
+    icon: MessageSquare,
+    content: 'امروز هوش مصنوعی با یک شتاب حیرت‌دهنده‌ای دارد پیش می‌رود... این فناوری لایه‌های عمیقی دارد که باید بر آن لایه‌ها مسلط شد. اگر شما نتوانید لایه‌های عمیق و متنوع این فناوری را تأمین کنید، فردا این‌ها یک ایستگاهی مثل آژانس اتمی برای هوش مصنوعی درست می‌کنند که برای استفاده باید از آن‌ها اجازه بگیرید!',
+    sourceUrl: 'https://farsi.khamenei.ir/video-content?id=57479',
+    details: {
+      educational: 'تاکید بر ضرورت بومی‌سازی و تسلط بر دانش زیرساختی هوش مصنوعی جهت حفظ استقلال تکنولوژیک.',
+      technical: 'اشاره به لایه‌های عمیق الگوریتم‌ها و مدل‌های بنیادین در مقابل صرفاً بهره‌بردار بودن از ابزارهای آماده.',
+      steps: ['تحلیل پیام راهبردی', 'بررسی لایه‌های عمیق دانش هوش مصنوعی', 'اهمیت سازمان ملی هوش مصنوعی']
+    }
+  },
   {
     id: 'intro',
     category: 'مقدمه',
@@ -90,7 +106,7 @@ export const slides: SlideData[] = [
   {
     id: 'studio-build',
     category: 'Google AI Studio',
-    title: 'Google AI Studio: Build & Gallery',
+    title: 'Build & Gallery',
     subtitle: 'توسعه ایده‌ها و ریمیکس پروژه‌های آماده',
     icon: Zap,
     content: 'بخش Build در Google AI Studio به شما اجازه می‌دهد اپلیکیشن‌های هوش مصنوعی خود را بسازید و از گالری پروژه‌های آماده برای الهام گرفتن و توسعه سریع استفاده کنید.',
