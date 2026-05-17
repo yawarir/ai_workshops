@@ -134,6 +134,24 @@ export default function App() {
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
   const [showGrid, setShowGrid] = useState(false);
   const [hoveredThumb, setHoveredThumb] = useState<number | null>(null);
+  const [timeLeft, setTimeLeft] = useState(600); // 10 minutes in seconds
+
+  useEffect(() => {
+    // Reset timer when slide changes, but only if not on slide 0
+    if (index === 0) {
+      setTimeLeft(600);
+      return;
+    }
+
+    setTimeLeft(600);
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [index]);
+
+  const progress = index === 0 ? 0 : ((600 - timeLeft) / 600) * 100;
 
   const currentSlide = slides[index];
 
@@ -162,6 +180,24 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-neutral-900 text-white overflow-hidden selection:bg-blue-500/30">
+      {/* Slide Timer Progress Bar */}
+      {index !== 0 && (
+        <div className="fixed top-0 left-0 w-full h-[2px] z-[60] bg-white/5 overflow-hidden">
+          <motion.div 
+            initial={{ width: 0 }}
+            animate={{ 
+              width: `${progress}%`,
+            }}
+            transition={{ duration: 1, ease: "linear" }}
+            className="h-full relative"
+            style={{ 
+              backgroundColor: timeLeft > 300 ? '#22c55e' : timeLeft > 120 ? '#eab308' : '#ef4444',
+              opacity: timeLeft <= 0 ? 0.3 : 1,
+              boxShadow: timeLeft > 0 ? '0 0 10px currentColor' : 'none'
+            }}
+          />
+        </div>
+      )}
       {/* Background Ambience */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden opacity-40">
         <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-blue-600/20 blur-[120px] rounded-full animate-pulse" />
