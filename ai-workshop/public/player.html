@@ -6,6 +6,7 @@
     <title>هوش کاربردی | نمایش ارائه</title>
     <script src="vendor/hyperframes-player.global.js"></script>
     <script src="vendor/hyperframes-slideshow.global.js"></script>
+    <script src="slide-interactions.js"></script>
     <style>
       @font-face {
         font-family: Vazirmatn;
@@ -21,6 +22,7 @@
         font-family: Vazirmatn, sans-serif;
       }
       hyperframes-slideshow {
+        direction: ltr;
         display: block;
         position: relative;
         width: 100vw;
@@ -29,6 +31,10 @@
       hyperframes-player {
         position: absolute;
         inset: 0;
+      }
+      hyperframes-slideshow textarea {
+        direction: rtl;
+        text-align: right;
       }
       .loading {
         height: 100%;
@@ -51,6 +57,15 @@
       let src;
       const channel = new BroadcastChannel("butai-deck-" + session);
       channel.onmessage = (e) => {
+        if (
+          e.data?.type === "audience-ready" &&
+          params.get("mode") !== "audience"
+        ) {
+          document
+            .querySelector("hyperframes-slideshow")
+            ?.postCurrentPresenterPositionBurst();
+          return;
+        }
         if (loaded || e.data?.type !== "deck") return;
         loaded = true;
         clearInterval(retry);
@@ -71,8 +86,13 @@
         const ready = setInterval(() => {
           if (show.controller) {
             clearInterval(ready);
-            if (params.get("mode") !== "audience")
+            if (params.get("mode") !== "audience") {
               show.controller.goToSlide(Number(params.get("start")) || 0);
+            } else {
+              channel.postMessage({ type: "audience-ready" });
+            }
+            window.wireWorkshopTools(player);
+            show.dataset.workshopReady = "true";
             show.focus();
           } else if (++tries > 100) {
             clearInterval(ready);

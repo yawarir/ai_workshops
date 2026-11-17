@@ -21,7 +21,9 @@ test("presenter navigation, audience sync and note separation", async ({
     .poll(() =>
       frame
         .locator("hyperframes-slideshow")
-        .evaluate((el: any) => !!el.controller),
+        .evaluate(
+          (el: any) => !!el.controller && el.dataset.workshopReady === "true",
+        ),
     )
     .toBeTruthy();
   await frame
@@ -34,14 +36,25 @@ test("presenter navigation, audience sync and note separation", async ({
         .evaluate((el: any) => el.controller.counter.index),
     )
     .toBe(2);
+  // Reproduce an audience loading after the presenter's initial position burst.
+  await context.route(
+    "**/vendor/hyperframes-player.global.js",
+    async (route) => {
+      if (route.request().frame().url().includes("mode=audience"))
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+      await route.continue();
+    },
+  );
   const popup = context.waitForEvent("page");
   await frame.locator("hyperframes-slideshow").press("p");
   const audience = await popup;
   await expect
-    .poll(() =>
-      audience
-        .locator("hyperframes-slideshow")
-        .evaluate((el: any) => el.controller?.counter.index),
+    .poll(
+      () =>
+        audience
+          .locator("hyperframes-slideshow")
+          .evaluate((el: any) => el.controller?.counter.index),
+      { timeout: 10000 },
     )
     .toBe(2);
   await frame
@@ -197,6 +210,7 @@ test("uploaded video plays and stops when leaving its slide", async ({
   const video = {
     ...initialSlides[0],
     id: "test-video",
+    tools: ["chatgpt"],
     layout: "full",
     mediaType: "video",
     media:
@@ -222,10 +236,13 @@ test("uploaded video plays and stops when leaving its slide", async ({
     .poll(() =>
       host
         .locator("hyperframes-slideshow")
-        .evaluate((el: any) => !!el.controller),
+        .evaluate(
+          (el: any) => !!el.controller && el.dataset.workshopReady === "true",
+        ),
     )
     .toBeTruthy();
   const mediaFrame = page.frames().find((f) => f.url().startsWith("blob:"))!;
+  await expect(mediaFrame.locator(".media-tool")).toContainText("ChatGPT");
   await expect
     .poll(() =>
       mediaFrame
@@ -252,4 +269,109 @@ test("uploaded video plays and stops when leaving its slide", async ({
       mediaFrame.locator("video").evaluate((el: HTMLVideoElement) => el.paused),
     )
     .toBeTruthy();
+});
+
+test("tools, workflow and prompt are usable within the audience slide", async ({
+  page,
+  context,
+}) => {
+  await ready(page);
+  await page
+    .getByRole("button", { name: "شروع ارائه", exact: true })
+    .first()
+    .click();
+  const host = page.frameLocator('iframe[title="ارائه HyperFrames"]');
+  await expect
+    .poll(() =>
+      host
+        .locator("hyperframes-slideshow")
+        .evaluate(
+          (el: any) => !!el.controller && el.dataset.workshopReady === "true",
+        ),
+    )
+    .toBeTruthy();
+  await host
+    .locator("hyperframes-slideshow")
+    .evaluate((el: any) => el.controller.goToSlide(15));
+  const source = page.frames().find((f) => f.url().startsWith("blob:"))!;
+  const docs = source.locator("#docs");
+  await expect(docs).toBeVisible();
+  await expect(docs.locator(".stage-tool")).toHaveCount(3);
+  await expect(docs.locator(".stage-tool-role")).toHaveText([
+    "استخراج و جدول اقدام",
+    "مقایسه اسناد",
+    "کمک به گزارش آفیس",
+  ]);
+  await expect(docs.locator(".flow-strip")).toContainText(
+    "گزارش Word + جدول Excel",
+  );
+  await context.route("https://chatgpt.com/**", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: "<h1>Tool destination test</h1>",
+    }),
+  );
+  const popup = context.waitForEvent("page");
+  await docs
+    .getByRole("link", { name: "باز کردن ChatGPT", exact: true })
+    .click();
+  const toolPage = await popup;
+  await toolPage.waitForLoadState();
+  expect(toolPage.url()).toBe("https://chatgpt.com/");
+  await toolPage.close();
+  await expect
+    .poll(() =>
+      host
+        .locator("hyperframes-slideshow")
+        .evaluate((el: any) => el.controller.counter.index),
+    )
+    .toBe(16);
+  await host
+    .locator("hyperframes-slideshow")
+    .evaluate((el: any) => el.controller.next());
+  const media = source.locator("#media");
+  await media.locator("summary").click();
+  await expect(media.locator(".prompt-text")).toBeVisible();
+  await media.getByRole("button", { name: "کپی پرامپت", exact: true }).click();
+  await expect(media.getByRole("status")).toContainText(/کپی شد|متن انتخاب شد/);
+  await media.getByRole("button", { name: "بستن ×", exact: true }).click();
+  await expect(media.locator(".prompt-text")).not.toBeVisible();
+});
+
+test("custom workflow persists and appears in the rendered slide", async ({
+  page,
+}) => {
+  await ready(page);
+  await page.getByRole("button", { name: "مدیریت ارائه" }).click();
+  await page.getByRole("button", { name: "اسلاید تازه", exact: true }).click();
+  await page.getByLabel("عنوان کوتاه").fill("گردش کار آزمایشی");
+  await page.getByLabel("ورودی", { exact: true }).fill("نامه آزمایشی");
+  await page.getByLabel("کار با ابزار", { exact: true }).fill("استخراج تعهدات");
+  await page.getByLabel("خروجی", { exact: true }).fill("جدول پیگیری");
+  await page.getByLabel("ChatGPT", { exact: true }).check();
+  await page.getByRole("button", { name: "ذخیره اسلاید" }).click();
+  await page.reload();
+  await page
+    .getByRole("button", { name: "گالری اسلایدها", exact: true })
+    .click();
+  await page
+    .locator(".slide-card")
+    .last()
+    .getByRole("button", { name: "نمایش اسلاید 23", exact: true })
+    .click();
+  const host = page.frameLocator('iframe[title="ارائه HyperFrames"]');
+  await expect
+    .poll(() =>
+      host
+        .locator("hyperframes-slideshow")
+        .evaluate((el: any) => el.controller?.counter.index),
+    )
+    .toBe(23);
+  const source = page.frames().find((f) => f.url().startsWith("blob:"))!;
+  await expect(
+    source.locator(".scene").last().locator(".flow-step b"),
+  ).toHaveText(["نامه آزمایشی", "استخراج تعهدات", "جدول پیگیری"]);
+  await expect(
+    source.locator(".scene").last().locator(".stage-tool-name"),
+  ).toHaveText("ChatGPT");
 });

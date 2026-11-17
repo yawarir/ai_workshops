@@ -38,6 +38,7 @@ import {
   Tool,
 } from "./data/workshop";
 import { composition, validateDeck, safeMedia } from "./presentation";
+import { getSlideFlow, getSlideVisual, getToolRole } from "./slide-support";
 type View = "home" | "slides" | "tools" | "manage";
 const STORAGE = "butai-workshop-v1";
 const base = () => new URL(import.meta.env.BASE_URL, location.href).href;
@@ -50,9 +51,14 @@ const download = (name: string, body: string, type = "application/json") => {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 };
 function Preview({ slide, mini = false }: { slide: Slide; mini?: boolean }) {
+  const related = slide.tools
+    .map((id) => tools.find((t) => t.id === id))
+    .filter((t): t is Tool => !!t);
+  const visual = getSlideVisual(slide),
+    flow = getSlideFlow(slide);
   return (
     <div
-      className={`slide-preview ${slide.tone} ${mini ? "mini" : ""} layout-${slide.layout}`}
+      className={`slide-preview ${slide.tone} ${mini ? "mini" : ""} layout-${slide.layout} enriched-preview ${slide.media ? "with-media" : ""}`}
     >
       {slide.media && safeMedia(slide.media) && (
         <div className="preview-media">
@@ -76,6 +82,43 @@ function Preview({ slide, mini = false }: { slide: Slide; mini?: boolean }) {
           </div>
         )}
       </div>
+      {!slide.media && (
+        <div className="preview-support">
+          {related.length ? (
+            <div className="preview-tool-stack">
+              {related.slice(0, mini ? 3 : 7).map((t) => (
+                <div className="preview-tool" key={t.id}>
+                  <span style={{ background: t.color }}>{t.letter}</span>
+                  <div>
+                    <b dir="ltr">{t.name}</b>
+                    {!mini && <small>{getToolRole(slide, t)}</small>}
+                  </div>
+                </div>
+              ))}
+              {mini && related.length > 3 && (
+                <small className="preview-more">
+                  +{fa(related.length - 3)} ابزار
+                </small>
+              )}
+            </div>
+          ) : (
+            <div className="preview-visual">
+              <span>{visual.symbol}</span>
+              <b>{visual.title}</b>
+              {!mini && <small>{visual.tags.join(" · ")}</small>}
+            </div>
+          )}
+        </div>
+      )}
+      {!mini && flow && slide.layout === "text" && !slide.media && (
+        <div className="preview-flow">
+          <span>{flow.input}</span>
+          <ArrowLeft size={12} />
+          <span>{flow.action}</span>
+          <ArrowLeft size={12} />
+          <span>{flow.output}</span>
+        </div>
+      )}
       <span className="preview-mark">AI / WORKSHOP</span>
     </div>
   );
@@ -177,7 +220,10 @@ export default function App() {
           const d = validateDeck(JSON.parse(saved));
           if (active) setSlides(d);
         } else {
-          const r = await fetch(`${import.meta.env.BASE_URL}presentation.json`);
+          const r = await fetch(
+            `${import.meta.env.BASE_URL}presentation.json`,
+            { cache: "no-store" },
+          );
           if (
             r.ok &&
             r.headers.get("content-type")?.includes("application/json")
@@ -1088,6 +1134,40 @@ export default function App() {
                     }
                   />
                 </label>
+                <fieldset className="flow-editor">
+                  <legend>مسیر کار روی اسلاید (اختیاری)</legend>
+                  <small>
+                    برای نمایش عملی: ورودی، کاری که انجام می‌دهیم و خروجی را
+                    کوتاه بنویسید.
+                  </small>
+                  {(
+                    [
+                      ["input", "ورودی"],
+                      ["action", "کار با ابزار"],
+                      ["output", "خروجی"],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <label key={key}>
+                      {label}
+                      <input
+                        maxLength={160}
+                        value={getSlideFlow(editing)?.[key] || ""}
+                        onChange={(e) =>
+                          setEditing({
+                            ...editing,
+                            flow: {
+                              input: "",
+                              action: "",
+                              output: "",
+                              ...getSlideFlow(editing),
+                              [key]: e.target.value,
+                            },
+                          })
+                        }
+                      />
+                    </label>
+                  ))}
+                </fieldset>
                 <label>
                   چیدمان
                   <select
