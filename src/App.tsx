@@ -55,11 +55,11 @@ const AIAssistant = ({ currentSlide, isOpen, onClose }: { currentSlide: SlideDat
         model: "gemini-3-flash-preview",
         contents: userMsg,
         config: {
-          systemInstruction: `You are a helpful AI expert presenting at Innovation Week. 
+          systemInstruction: `You are a helpful AI expert helping managers and staff use AI at work.
           The user is currently looking at a slide titled "${currentSlide.title}" about ${currentSlide.category}.
           Technical Info available: ${currentSlide.details.technical}.
           Content: ${currentSlide.content}.
-          Answer in Farsi. Be academic but friendly. Keep answers concise.`
+          Answer in Farsi. Be practical, professional and friendly. Keep answers concise.`
         }
       });
 
@@ -211,8 +211,8 @@ export default function App() {
             <Zap className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-sm font-bold tracking-tight">کارگاه هوش مصنوعی دانشگاه صنعتی بیرجند - 1405/02/28</h1>
-            <p className="text-[10px] text-neutral-400 font-mono tracking-widest uppercase">Academic Presentation Framework</p>
+            <h1 className="text-sm font-bold tracking-tight">کارگاه هوش مصنوعی در محیط کار و سازمان</h1>
+            <p className="text-[10px] text-neutral-400 font-mono tracking-widest uppercase">Workplace AI Presentation</p>
           </div>
         </div>
         
@@ -473,7 +473,7 @@ export default function App() {
                   <div className="space-y-4">
                     <h5 className="text-sm font-bold text-blue-400 uppercase tracking-widest flex items-center gap-2">
                        <CheckCircle2 className="w-4 h-4" /> 
-                       گام‌های اجرایی برای مدرس
+                       گام‌های اجرایی در محیط کار
                     </h5>
                     {currentSlide.details.steps.map((step, idx) => (
                       <div key={idx} className="flex gap-4 items-start p-4 bg-white/5 rounded-2xl border border-white/5">
