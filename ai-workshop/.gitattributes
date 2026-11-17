@@ -1,0 +1,3 @@
+# Preserve upstream vendored assets and license text verbatim.
+public/vendor/*.js -whitespace
+public/fonts/OFL.txt -whitespace
