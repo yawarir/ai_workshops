@@ -1,20 +1,50 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# AI Workshops — کارگاه های هوش مصنوعی
 
-# Run and deploy your AI Studio app
+در ریشه ریپو یک لندینگ واحد قرار دارد که کارگاه های مستقل را معرفی می کند. هر کارگاه پوشه و تنظیمات مخصوص به خود را دارد، اما همه با **یک بار** اجرای `npm run dev` در ریشه در دسترس اند.
 
-This contains everything you need to run your app locally.
+## ساختار
 
-View your app in AI Studio: https://ai.studio/apps/473e051e-506c-4925-90a3-37d1f0c2e994
+| مسیر | توضیح |
+| --- | --- |
+| `/` | لندینگ هدایت به کارگاه ها (نئوبروتالیسم: midnight navy 60% · Power Blue 30% · Sunflower Yellow 10%) |
+| `/workplace-ai/` | ارائه تعاملی هوش مصنوعی در محیط کار (نسخه ای که پیشتر در ریشه بود) |
+| `/ai-workshop/` | کارگاه «هوش کاربردی» با ویرایشگر ارائه و پخش HyperFrames |
 
-## Run Locally
+فهرست کارگاه ها در `landing/Landing.tsx` نگه داری می شود و اضافه کردن کارگاه جدید نیازی به تغییر متن یا چیدمان لندینگ ندارد.
 
-**Prerequisites:**  Node.js
+## اجرا
 
+پیش نیاز: Node.js 22 یا جدیدتر.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```sh
+npm ci
+npm run dev
+```
+
+سپس:
+
+- لندینگ: <http://localhost:3000/>
+- ارائه محیط کار: <http://localhost:3000/workplace-ai/>
+- کارگاه هوش کاربردی: <http://localhost:3000/ai-workshop/>
+
+برای دستیار هوشمند داخل `workplace-ai`، مقدار `GEMINI_API_KEY` را در `.env.local` ریشه تنظیم کنید (الگو: `.env.example`). کارگاه `ai-workshop` به کلید API نیازی ندارد.
+
+## Build
+
+```sh
+npm run build
+npm run preview
+```
+
+خروجی `dist/` شامل صفحه ریشه و صفحه هر کارگاه است. فایل های `public/` هر کارگاه نیز به ترتیب در `dist/workplace-ai/` و `dist/ai-workshop/` کپی می شوند.
+
+## اجرای مستقل هر کارگاه
+
+هر پوشه همچنان قابل اجرای جداگانه است:
+
+```sh
+cd ai-workshop && npm ci && npm run dev
+cd workplace-ai && npm ci && npm run dev
+```
+
+در حالت مستقل هر کدام از پوشه خودشان روی پورت ۳۰۰۰ سرو می شوند.

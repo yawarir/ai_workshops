@@ -41,7 +41,10 @@ import { composition, validateDeck, safeMedia } from "./presentation";
 import { getSlideFlow, getSlideVisual, getToolRole } from "./slide-support";
 type View = "home" | "slides" | "tools" | "manage";
 const STORAGE = "butai-workshop-v1";
-const base = () => new URL(import.meta.env.BASE_URL, location.href).href;
+// Works both at the domain root (standalone build) and under /ai-workshop/
+// (single dev server / multi-page build at the repo root).
+const base = () =>
+  new URL(location.pathname.replace(/\/[^/]*$/, "/"), location.href).href;
 const download = (name: string, body: string, type = "application/json") => {
   const url = URL.createObjectURL(new Blob([body], { type }));
   const a = document.createElement("a");
@@ -220,10 +223,9 @@ export default function App() {
           const d = validateDeck(JSON.parse(saved));
           if (active) setSlides(d);
         } else {
-          const r = await fetch(
-            `${import.meta.env.BASE_URL}presentation.json`,
-            { cache: "no-store" },
-          );
+          const r = await fetch(`${base()}presentation.json`, {
+            cache: "no-store",
+          });
           if (
             r.ok &&
             r.headers.get("content-type")?.includes("application/json")
